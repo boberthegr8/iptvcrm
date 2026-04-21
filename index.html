@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Forge IPTV CRM Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080a0e; --bg2:#12161f; --bg3:#1c2230;
+  --border:#263042; --text:#e2e8f0; --text2:#94a3b8;
+  --forge:#c8783a; --green:#10b981; --red:#ef4444; --pure:#3b82f6; --amber:#f59e0b;
+  font-family: 'Instrument Sans', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); overflow-x: hidden; font-size: 14px; }
+
+/* Navigation */
+#nav { position: fixed; bottom: 0; width: 100%; background: rgba(18,22,31,0.9); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0 20px; z-index: 100; }
+.nav-item { color: var(--text2); text-align: center; font-size: 10px; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: 0.2s; width: 25%; }
+.nav-item.on { color: var(--forge); }
+.nav-item svg { display: block; margin: 0 auto 4px; width: 22px; height: 22px; }
+
+header { padding: 15px 20px; background: rgba(18,22,31,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 90; display: flex; justify-content: space-between; align-items: center; }
+h1 { font-family: 'Syne'; font-size: 22px; }
+.add-btn { background: var(--forge); width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(200,120,58,0.3); }
+
+#main { padding: 20px 15px 120px; }
+.page { display: none; animation: fadeIn 0.3s; } .page.on { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Home & Stats */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); padding: 15px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+.stat-label { font-size: 10px; color: var(--text2); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+.stat-val { font-family: 'Syne'; font-size: 28px; color: var(--text); margin-top: 5px; }
+
+/* Panel Links */
+.panel-links { display: flex; gap: 10px; margin-bottom: 20px; }
+.panel-btn { flex: 1; background: var(--bg3); border: 1px solid var(--border); padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; color: var(--text); font-weight: 600; font-size: 12px; display: flex; flex-direction: column; gap: 5px; }
+.panel-btn.hush { border-top: 3px solid var(--forge); }
+.panel-btn.pure { border-top: 3px solid var(--pure); }
+
+.urgent-item { background: var(--bg2); border: 1px solid var(--border); padding: 16px; border-radius: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; }
+.urgent-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--amber); }
+.urgent-item.expired::before { background: var(--red); }
+.service-tag { font-size: 9px; font-weight: 800; padding: 3px 6px; border-radius: 6px; text-transform: uppercase; margin-left: 8px; vertical-align: middle; }
+.tag-hush { background: rgba(200,120,58,0.15); color: var(--forge); border: 1px solid rgba(200,120,58,0.3); }
+.tag-pure { background: rgba(59,130,246,0.15); color: var(--pure); border: 1px solid rgba(59,130,246,0.3); }
+
+/* CRM Directory & Filters */
+.filters { display: flex; gap: 8px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+.filter-btn { background: var(--bg2); border: 1px solid var(--border); color: var(--text2); padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.filter-btn.active { background: var(--text); color: var(--bg); }
+
+.crm-container { background: var(--bg2); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+.crm-row { padding: 16px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; gap: 12px; }
+.crm-row:active { background: var(--bg3); }
+.crm-row:last-child { border-bottom: none; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.dot-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.dot-amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.dot-red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+/* Search Cards */
+.client-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.cc-cred { background: var(--bg3); padding: 12px; border-radius: 8px; margin: 12px 0; font-family: monospace; font-size: 12px; border: 1px solid var(--border); line-height: 1.6; }
+.tap-copy { color: var(--text); cursor: pointer; border-bottom: 1px dashed var(--text2); padding-bottom: 1px; }
+.action-btns { display: flex; gap: 8px; margin-top: 10px; }
+.btn-s { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
+
+/* Modals */
+.modal { position: fixed; inset: 0; background: rgba(8,10,14,0.95); z-index: 200; display:none; padding: 20px; overflow-y: auto; }
+.modal.on { display: block; }
+.modal-content { background: var(--bg2); border-radius: 20px; padding: 24px; border: 1px solid var(--border); margin-bottom: 40px; }
+input, select, textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); padding: 14px; border-radius: 10px; color: #fff; margin-bottom: 12px; outline: none; font-family: inherit; font-size: 14px; }
+input:focus, select:focus, textarea:focus { border-color: var(--forge); }
+.btn-p { width: 100%; padding: 16px; border-radius: 10px; border: none; font-weight: 700; background: var(--forge); color: #fff; cursor: pointer; margin-bottom: 10px; font-size: 14px; }
+.quick-renew { display: flex; gap: 8px; margin-bottom: 15px; }
+.quick-renew button { flex: 1; padding: 10px; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 12px; font-weight: 600; cursor:pointer;}
+.quick-renew button:active { background: var(--forge); color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="v-title">Forge Pro</h1>
+  <div class="add-btn" onclick="openModal('m-add')">+</div>
+</header>
+
+<div id="main">
+  <div class="page on" id="page-home">
+    <div class="panel-links">
+      <a href="https://hushaxx.net:8443/lines?index=0&size=100&start=0&globalFilter=undefined&filters=%5B%7B%22id%22%3A%22show_internal%22%2C%22value%22%3A%22hide_internal%22%7D%5D&sorting=%5B%7B%22id%22%3A%22exp_date%22%2C%22desc%22%3Afalse%7D%5D" target="_blank" class="panel-btn hush"><span>🔥 HUSH</span><span>Admin Panel</span></a>
+      <a href="https://bestpanel.xyz/lines" target="_blank" class="panel-btn pure"><span>⚡ PURE</span><span>Admin Panel</span></a>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Clients</div>
+        <div class="stat-val" id="total-clients-val">0</div>
+        <div style="font-size:10px; color:var(--text2); margin-top:4px" id="total-conn-val">0 Connections</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Due (30 Days)</div>
+        <div class="stat-val" style="color:var(--amber)" id="urgent-val">0</div>
+        <div style="font-size:10px; color:var(--text2); margin-top:4px">Requires Action</div>
+      </div>
+    </div>
+    
+    <div style="font-size:12px; color:var(--text2); text-transform:uppercase; font-weight:700; margin: 20px 0 10px;">Action Required</div>
+    <div id="home-urgent-list"></div>
+  </div>
+
+  <div class="page" id="page-crm">
+    <div class="filters">
+      <div class="filter-btn active" onclick="setFilter('All', this)">All</div>
+      <div class="filter-btn" onclick="setFilter('Hush', this)">Hush</div>
+      <div class="filter-btn" onclick="setFilter('Pure Vision', this)">Pure Vision</div>
+      <div class="filter-btn" onclick="setFilter('Expired', this)">Expired</div>
+    </div>
+    <div class="crm-container" id="crm-full-list"></div>
+  </div>
+
+  <div class="page" id="page-search">
+    <input type="text" id="search-in" placeholder="Search names, users, or notes..." oninput="renderSearch()">
+    <div id="search-out"></div>
+  </div>
+
+  <div class="page" id="page-tools">
+    <div class="stat-card" style="margin-bottom: 20px;">
+      <h3 style="margin-bottom: 10px;">Data Management</h3>
+      <p style="font-size: 12px; color: var(--text2); margin-bottom: 15px;">Export your client list to an Excel-friendly CSV file.</p>
+      <button class="btn-p" style="background:var(--green); color:#fff;" onclick="exportCSV()">Download CSV Backup</button>
+    </div>
+    <div class="stat-card" style="border-color: rgba(239, 68, 68, 0.3);">
+      <h3 style="margin-bottom: 10px; color: var(--red)">Danger Zone</h3>
+      <button class="btn-p" style="background:transparent; color:var(--red); border:1px solid var(--red)" onclick="clearStorage()">Wipe All Device Data</button>
+    </div>
+  </div>
+</div>
+
+<nav id="nav">
+  <div class="nav-item on" onclick="goPage('home', this)"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</div>
+  <div class="nav-item" onclick="goPage('crm', this)"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 14h4v-4H4v4zm0 5h4v-4H4v4zM4 9h4V5H4v4zm5 5h12v-4H9v4zm0 5h12v-4H9v4zM9 5v4h12V5H9z"/></svg>CRM</div>
+  <div class="nav-item" onclick="goPage('search', this)"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</div>
+  <div class="nav-item" onclick="goPage('tools', this)"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Tools</div>
+</nav>
+
+<div class="modal" id="m-add">
+  <div class="modal-content">
+    <h2 style="margin-bottom:15px; font-family:Syne;">Client Profile</h2>
+    <input type="text" id="f-name" placeholder="Name">
+    <select id="f-service">
+        <option value="Hush">Hush</option>
+        <option value="Pure Vision">Pure Vision TV</option>
+    </select>
+    
+    <div style="display:flex; gap:10px">
+      <input type="text" id="f-phone" placeholder="Cell Number" style="flex:1">
+      <input type="email" id="f-email" placeholder="Email Address" style="flex:1">
+    </div>
+    
+    <div style="display:flex; gap:10px">
+      <input type="text" id="f-user" placeholder="Username" style="flex:1">
+      <input type="text" id="f-pass" placeholder="Password" style="flex:1">
+    </div>
+    <input type="text" id="f-dns" placeholder="DNS URL">
+    
+    <label style="font-size:10px; color:var(--text2); font-weight:700; margin-bottom:5px; display:block">EXPIRY & QUICK RENEW</label>
+    <div class="quick-renew">
+        <button type="button" onclick="addTime(1)">+1 Month</button>
+        <button type="button" onclick="addTime(3)">+3 Months</button>
+        <button type="button" onclick="addTime(12)">+1 Year</button>
+    </div>
+    <div style="display:flex; gap:10px">
+      <input type="date" id="f-expiry" style="flex:2">
+      <input type="text" id="f-conn" placeholder="Conns" style="flex:1" title="Connections">
+    </div>
+    
+    <textarea id="f-notes" placeholder="Client Notes..." style="height:80px"></textarea>
+    
+    <button class="btn-p" onclick="saveClient()">Save Profile</button>
+    <button class="btn-p" style="background:transparent; color:var(--text2); padding: 10px;" onclick="closeModal('m-add')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="m-contact-prompt" style="z-index: 300;">
+  <div class="modal-content" style="border-color: var(--pure);">
+    <h3 style="margin-bottom:10px; font-family:Syne;">Add Contact Info?</h3>
+    <p style="font-size:12px; color:var(--text2); margin-bottom:15px; line-height: 1.4;">You don't have a phone or email saved for this client. Add it now to unlock WhatsApp reminders?</p>
+    
+    <input type="text" id="prompt-phone" placeholder="Cell Number">
+    <input type="email" id="prompt-email" placeholder="Email Address">
+    <input type="hidden" id="temp-renew-date">
+    
+    <button class="btn-p" style="background:var(--pure);" onclick="applyRenewal(true)">Save Info & Renew</button>
+    <button class="btn-p" style="background:transparent; border:1px solid var(--border); color:var(--text2);" onclick="applyRenewal(false)">Skip for now</button>
+  </div>
+</div>
+
+<script>
+// FULL 155 CONTACTS HIGHLY COMPRESSED (Hush + Pure Vision)
+const RAW_DB = [["5ce0977f-ee04-489f-98b1-f86d88e69feb","natalie4567","Hush","natalie4567","46874226","2026-07-17","1","","https://hushvipnew.ink"],["35dd2a99-ae1d-4e0c-b549-c762c4dfbf8a","broadst3028","Hush","broadst3028","45647863","2027-04-07","4","","https://hushvipnew.ink"],["70358898-e75d-4cc6-bc74-32f04f109127","Jkfolk1837","Hush","Jkfolk1837","156547325","2027-04-07","4","","https://hushvipnew.ink"],["722d5a55-2d7e-40d1-9a88-00270b3a6019","Mother1947","Hush","Mother1947","917350","2026-04-08","1","","https://hushvipnew.ink"],["2ea1a34e-3edf-44b6-96c7-e8be015aafc0","amberH7193","Hush","amberH7193","165764186","2027-04-02","1","","https://hushvipnew.ink"],["78560636-7a9e-4413-b159-f551f46331ad","Ntpost1","Hush","Ntpost1","71047295","2026-09-25","1","","https://hushvipnew.ink"],["cee7a1a6-8f21-427b-ba49-e3b03b7ecddd","derek - John camerons buddy.","Hush","derekburling751","648135847","2027-03-18","4","derek - John camerons buddy.","https://hushvipnew.ink"],["234600a0-64ff-41e8-b1cf-a7de2b244be2","Lorraine458","Hush","Lorraine458","15792486","2027-03-17","1","","https://hushvipnew.ink"],["26c67754-9752-4dd9-9704-d95a02f17d92","Jenn saddler and her bf.","Hush","Jennsadd8295","29834875","2027-03-11","4","Jenn saddler and her bf.","https://hushvipnew.ink"],["82a9066b-22c8-4c77-bc53-2c92191adb89","saddlerfriend1192","Hush","saddlerfriend1192","friend182","2027-02-28","4","","https://hushvipnew.ink"],["a49a588a-e7a3-43fb-9769-ff3815f759eb","1 year.  Feb 2027","Hush","Jakev193","Vander9923","2026-08-24","1","1 year.  Feb 2027","https://hushvipnew.ink"],["1a817361-af0b-4fc7-ad1c-f1a4c1f6d788","Johnpeg126","Hush","Johnpeg126","Peg1839","2027-02-22","4","","https://hushvipnew.ink"],["2817f0b8-22a4-4b68-9b7f-4e3ada8407a9","stephanies other friend she works with.","Hush","Stephanie333","herother19387","2027-02-18","4","stephanies other friend she works with.","https://hushvipnew.ink"],["7edf8e34-269e-4e1c-b2da-14acb18a945a","jenallen9999","Hush","jenallen9999","jenallen1111","2027-02-17","4","","https://hushvipnew.ink"],["1b965be9-515a-446c-bcea-47ca8eb64272","Andreasteph116","Hush","Andreasteph116","Steph876","2027-02-11","1","","https://hushvipnew.ink"],["adae52be-1122-4f4b-aa43-1b5e28b6043d","Amster193","Hush","Amster193","Damn111","2027-02-11","1","","https://hushvipnew.ink"],["29228386-91c0-445d-a26d-aff48120e4a1","Brad Reibot... Let's assume he will add another one.","Hush","Bradr714","Brad183","2027-02-06","4","Brad Reibot... Let's assume he will add another one.","https://hushvipnew.ink"],["2a062ee5-2f85-4a54-85fb-d47c2110f406","Joe and Moose.","Hush","Joemose123","Moose194","2027-02-04","4","Joe and Moose.","https://hushvipnew.ink"],["94ec3f4e-d20d-42e3-ae91-d40128117994","Silsadder111","Hush","Silsadder111","Sadder193","2027-02-04","4","","https://hushvipnew.ink"],["38489167-73df-493e-abbf-3651944a0e43","July ish 2027","Hush","Faithjuly183","Faith192","2026-08-03","1","July ish 2027","https://hushvipnew.ink"],["6842509a-fb7d-4e8d-8996-4bda90bd3028","Rijus2027","Hush","Rijus2027","Rijus187","2026-08-01","1","","https://hushvipnew.ink"],["bd704308-9226-41aa-9043-1bb79f68b78d","Jim McArthur","Hush","Jim629","Jim190","2026-05-01","2","Jim McArthur","https://hushvipnew.ink"],["cf495ba4-2ce1-40a1-8d94-97df36187120","Bradon761","Hush","Bradon761","Brad129","2027-01-30","4","","https://hushvipnew.ink"],["c3c519d9-bb7a-4840-9157-b83a6bd0bb75","Jan20271298","Hush","Jan20271298","Jan548","2027-01-28","4","","https://hushvipnew.ink"],["676113ba-5dda-4a57-bbf7-af8b403dd8d1","Sept","Hush","Hoss194","Hoss120","2027-01-24","4","Sept","https://hushvipnew.ink"],["29c95d93-f90b-4f44-848a-4772676fc1e7","2026 - 2027","Hush","Jan2036124","Jan813","2027-01-24","4","2026 - 2027","https://hushvipnew.ink"],["04f62c7e-dd0b-4256-a20f-2f972ccd600d","Jason Ajms buddy","Hush","Jason658","Jason912","2027-01-24","4","Jason Ajms buddy","https://hushvipnew.ink"],["bdbfe040-e14b-4269-a28a-211437244004","Major173","Hush","Major173","Major333","2026-07-18","2","","https://hushvipnew.ink"],["f0e973d2-bc8c-4143-9ecb-53890080b978","Chapman111","Hush","Chapman111","Chap872","2026-07-17","1","","https://hushvipnew.ink"],["2a7af633-972e-4348-b964-cfc14a5b7b53","Dan C and","Hush","Bobertjan2027","Chalm183","2027-01-17","4","Dan C and","https://hushvipnew.ink"],["a739f641-62c7-4888-8618-adc8c6374f8c","Barrickjuly112","Hush","Barrickjuly112","July876","2026-07-16","2","","https://hushvipnew.ink"],["1521b378-a66b-4356-a0af-0f97ee6e74e4","Devin815","Hush","Devin815","Devin190","2026-04-16","1","","https://hushvipnew.ink"],["979ae248-12f7-4319-806a-e1dcbb82e293","Colin696","Hush","Colin696","Colin111","2026-07-16","4","","https://hushvipnew.ink"],["17ce0b0d-e932-49d9-9dca-7be796027309","Ohara679","Hush","Ohara679","Stan739","2026-07-14","1","","https://hushvipnew.ink"],["7b1b80b1-6d05-43e2-99ec-8605fd0df057","Carey and pamela.","Hush","Janbob759","Bobert885","2026-08-13","2","Carey and pamela.","https://hushvipnew.ink"],["7f3f6eb6-dc43-4b85-ae25-fd2977bfdc85","Pews till August?","Hush","Bobertjan819","Jan123","2026-08-10","3","Pews till August?","https://hushvipnew.ink"],["525e3076-c428-44fb-b868-ffd90e6bd2d6","July?  Ish. Renew soon.  2 connections but he won't use them both at the same time.","Hush","Hancock221","Hancock112","2026-07-10","1","July?  Ish. Renew soon.  2 connections but he won't use them both at the same time.","https://hushvipnew.ink"],["0d897218-9526-4bfb-85b6-9e64437d4ba0","Bobertjan876","Hush","Bobertjan876","Jan344","2027-01-09","4","","https://hushvipnew.ink"],["907e54dc-31bd-45c6-9e3a-3adffdbf1276","Jay emery","Hush","Bobertjan123","Jan659","2027-01-09","4","Jay emery","https://hushvipnew.ink"],["b80a6e9c-8545-414e-999f-a0c0d329d60f","Thompsons1111","Hush","Thompsons1111","Thompson765","2027-01-07","4","","https://hushvipnew.ink"],["71959274-f512-4c94-a2ef-da8e7c581dd6","bowman111","Hush","bowman111","bowman432","2026-07-07","2","","https://hushvipnew.ink"],["47f14842-6c1f-47b4-90ee-547655cf1b45","Bird road x2","Hush","Ptvbobert111","Bird1112","2027-01-05","4","Bird road x2","https://hushvipnew.ink"],["3802e4d0-94f2-46b5-b779-a15510959951","July 2026","Hush","Norton111","Chris682","2026-07-05","1","July 2026","https://hushvipnew.ink"],["f50c43c7-a834-4f3b-b42c-67f37be4c5e1","Frank112","Hush","Frank112","Frank113","2026-12-30","4","","https://hushvipnew.ink"],["405d5709-f9a8-4495-b70a-ffa32ace1f12","John and Steve Rob's friends","Hush","Decbobert618","Bobert198","2026-12-28","4","John and Steve Rob's friends","https://hushvipnew.ink"],["b660b656-9b8a-44d0-bc14-97f2271a8396","Dave and.    Ancaster.","Hush","Dave7651","Dave1268","2026-12-27","4","Dave and.    Ancaster.","https://hushvipnew.ink"],["70fdba33-56fb-46dc-837c-69c8aebe66f1","Prenice1189","Hush","Prenice1189","Prenice444","2026-12-19","4","","https://hushvipnew.ink"],["b636fd26-cc47-4c84-8efa-db052a2e3251","Kevinboeh654","Hush","Kevinboeh654","Kevin1111","2026-12-14","4","","https://hushvipnew.ink"],["15aa0809-1507-470d-9ca7-257cfcfdb7af","BarryP765","Hush","BarryP765","Barry111","2026-12-12","4","","https://hushvipnew.ink"],["2584c12c-4c11-49cd-bf4e-c7a1a1865746","Ancastercindy1119","Hush","Ancastercindy1119","Ancaster334","2026-12-11","4","","https://hushvipnew.ink"],["96ab8ffd-2ef3-4d4a-a888-45576a42fd3d","CourtneyF9431","Hush","CourtneyF9431","CourneyF126","2026-03-07","1","","https://hushvipnew.ink"],["eebab082-3f3d-4e36-bbf0-e1ba7102c3a1","Troyk643","Hush","Troyk643","Troy999","2026-12-06","4","","https://hushvipnew.ink"],["14969542-c1de-4acc-a374-6761a49fc523","powell123","Hush","powell123","powell531","2026-11-26","4","","https://hushvipnew.ink"],["a95a0609-62d3-42f9-801b-abaa10f1cbfd","Perry and Len","Hush","BobertNov1234","Bobert467","2026-11-26","4","Perry and Len","https://hushvipnew.ink"],["63111fbb-63c0-451b-aa3f-91dd1addb3e4","ryan and ashley from brantford","Hush","Tinney876","Tinney1111","2026-11-26","4","ryan and ashley from brantford","https://hushvipnew.ink"],["d30fbeb7-9a17-43ff-8951-a598fa9cea77","Aaron?  and his daughter..","Hush","wilmore1111","wilmore7654","2026-11-25","4","Aaron?  and his daughter..","https://hushvipnew.ink"],["e5ea519a-2f32-46dc-b569-3e475d09a55c","GeorgeR765","Hush","GeorgeR765","George111","2026-11-15","4","","https://hushvipnew.ink"],["0b1ba655-9dbe-4cfe-8416-42a1899221d6","Amberf111","Hush","Amberf111","Amber987","2026-11-15","4","","https://hushvipnew.ink"],["e5368f51-6cc3-41e9-8892-973b4083d3dd","Nick rosart and Stephanie.","Hush","Bobertnov568","Bobert123","2026-11-15","4","Nick rosart and Stephanie.","https://hushvipnew.ink"],["869c854a-b29c-4c40-b5c3-165769c2f207","Ajmtony1199","Hush","Ajmtony1199","Ajmtony188","2026-11-07","4","","https://hushvipnew.ink"],["d0e46630-f87f-449c-a07e-684706df7aa6","Hines Rd Wayne and Amanda kohut","Hush","Haofbsls111","Hapfc987","2026-11-05","4","Hines Rd Wayne and Amanda kohut","https://hushvipnew.ink"],["27ff6ed8-21b6-4f6a-a552-9a16f1e7714f","Mikemanss1111","Hush","Mikemanss1111","Mikemans987","2026-11-05","4","","https://hushvipnew.ink"],["2cd9a9b5-bc9b-49c9-9d06-2a4b2cc1b106","Hines Rd guys.","Hush","Bobbnov975","Nov113","2026-11-03","4","Hines Rd guys.","https://hushvipnew.ink"],["091f47c0-1131-4ef1-a5c4-081dc9967631","GeorgeRob981","Hush","GeorgeRob981","George111","2026-10-29","4","","https://hushvipnew.ink"],["60d9cea6-cfb3-426e-96c7-bd24303deb46","Stacey Barnes and suess.","Hush","BobertOct9991","Oct2226","2026-10-22","4","Stacey Barnes and suess.","https://hushvipnew.ink"],["41cfbe12-6019-4e30-944e-55092c6327dc","Bobertoctsss","Hush","Bobertoctsss","Oct987","2026-10-20","4","","https://hushvipnew.ink"],["8a667935-a119-43d7-b280-1ab1db08244a","Auntpaula111","Hush","Auntpaula111","Auntpaula1111","2026-10-12","4","","https://hushvipnew.ink"],["3b4befc4-f953-47f0-b378-a2e09c1de91f","Hallkev1119","Hush","Hallkev1119","Hallkev111","2026-10-03","4","","https://hushvipnew.ink"],["0af8c19f-3f21-494d-aeac-17357100ea12","Matt white.  Natalies. Friend.","Hush","Mattwhitesept111","Matt987","2026-09-29","4","Matt white.  Natalies. Friend.","https://hushvipnew.ink"],["e3cbebf4-61ba-4679-a754-7d2a6bb19524","Matt white and his cousin","Hush","Bobertseptsale1111","Bobert6655","2026-09-26","4","Matt white and his cousin","https://hushvipnew.ink"],["b496073b-e1e9-430b-ac5d-2f849578d895","Kfamily983","Hush","Kfamily983","Kfamily111","2026-09-21","4","","https://hushvipnew.ink"],["b040d03b-2707-48e6-b2cb-412b96299fdb","Bobbertsales9999","Hush","Bobbertsales9999","Sales1111","2026-09-16","4","","https://hushvipnew.ink"],["d71bd893-8a82-4e5d-8263-08e54c0848e0","Bill Gordon and","Hush","Billgordon987","Bill11199","2026-09-11","4","Bill Gordon and","https://hushvipnew.ink"],["b3ff8b69-25f5-4848-970a-780d66ff386d","Hammer, his parents and his cousin (who is also Chris lines sister)","Hush","Hammer9998","Hammer1111","2027-09-08","4","Hammer, his parents and his cousin (who is also Chris lines sister)","https://hushvipnew.ink"],["8af74ab9-a63f-4334-aa22-25f75f5b1600","And his uncle Bruce","Hush","CaversMAtt111","Cavers1111","2026-08-26","4","And his uncle Bruce","https://hushvipnew.ink"],["6d2d3586-86e2-4d09-af94-22506631a10e","Mattcavers987","Hush","Mattcavers987","AUGUST2026111","2026-08-26","1","","https://hushvipnew.ink"],["6e5de57b-8ccc-4355-b988-c95b07bb942c","JennaB9876","Hush","JennaB9876","Jenna1122","2026-08-18","4","","https://hushvipnew.ink"],["bc4120a5-b1cb-4fe4-a6cd-baa30de299fd","Auntcheryl1111","Hush","Auntcheryl1111","Aunt1111","2026-08-10","1","","https://hushvipnew.ink"],["f47cd8f2-030e-4c2b-8d84-d93b3084fdb9","Bensonjuly987","Hush","Bensonjuly987","Benson1111","2026-07-23","1","","https://hushvipnew.ink"],["8bb184c9-f038-4b23-9d94-59b20573df74","Dennis Nie. Diana Court July 22 2025 - 1 year. 2026","Hush","Denniskie987","Dennis135","2026-07-22","1","Dennis Nie. Diana Court July 22 2025 - 1 year. 2026","https://hushvipnew.ink"],["dc85b587-bdb8-4434-8a51-7f7314145c2d","Larry9871","Hush","Larry9871","Larry1114","2026-07-17","4","","https://hushvipnew.ink"],["8da6a418-4895-4fd6-bdad-d8a61991c773","Mageron1111","Hush","Mageron1111","Mageron7777","2026-07-17","1","","https://hushvipnew.ink"],["c63a6c15-7ba4-4c42-bfbf-1004b9128c1b","Terry and alyssa","Hush","Bobertjuly2025","Bobertjuly9999","2026-07-10","4","Terry and alyssa","https://hushvipnew.ink"],["ffd01ba7-d5e8-4fda-8920-25d73ad56be4","Eric and Faiths","Hush","Bobertsales1111","Langer1111","2026-06-02","4","Eric and Faiths","https://hushvipnew.ink"],["6aa98445-edd8-43a1-b9ee-0722bae57974","Karl and mother.","Hush","Karl1111","Karl1111","2027-05-09","4","Karl and mother.","https://hushvipnew.ink"],["25ebc027-921f-4249-880f-468c57dee411","Mattboss111","Hush","Mattboss111","Mattboss111","2026-05-08","1","","https://hushvipnew.ink"],["6fcb9829-3bbd-4e76-8a65-dd4874858397","Monique1111","Hush","Monique1111","Monique1111","2026-05-08","1","","https://hushvipnew.ink"],["68d231f9-2511-4109-b979-781c3afc3ac6","Kinger1111","Hush","Kinger1111","Kinger1111","2026-05-08","1","","https://hushvipnew.ink"],["d687cfea-984b-49c4-aee3-0af66b828ece","Moose boss","Hush","Garymoose111","Garymoose111","2026-05-02","1","Moose boss","https://hushvipnew.ink"],["1d87976d-d138-4b45-b051-fdcfc24cd77a","Manness111","Hush","Manness111","Manness111","2026-11-22","4","","https://hushvipnew.ink"],["e8b54d52-d489-420c-b2ef-362a067ca815","This should be renewed until March 31 - 2027","Hush","Rickj9999","Rickj1111","2026-10-04","1","This should be renewed until March 31 - 2027","https://hushvipnew.ink"],["a5216ded-6638-467b-9802-c7b2b6c6402b","3 for moose, 1 for Dan","Hush","Moose1111","Moose9999","2027-04-02","4","3 for moose, 1 for Dan","https://hushvipnew.ink"],["f13e2395-01d5-45aa-b88a-5ef29330b5dd","Davidsouthcayuga","Hush","Davidsouthcayuga","David1111","2027-03-31","1","","https://hushvipnew.ink"],["7c4f587f-2f30-49d5-a07b-77ec4341732f","Andy11","Hush","Andy11","Andy11","2026-03-10","1","","https://hushvipnew.ink"],["f779adf4-2bd4-47e0-86ec-aced38ff7223","Biderjenn9999","Hush","Biderjenn9999","Biderjenn9999","2026-06-09","4","","https://hushvipnew.ink"],["d99d4c88-bc37-4f7d-8fd7-adbf264a1449","christian7676","Hush","christian7676","christian7676","2026-09-06","1","","https://hushvipnew.ink"],["f6a1853d-ccf1-4793-b608-180d0817c841","Mickeymouse011","Hush","Mickeymouse011","Mickeymouse011","2026-03-06","1","","https://hushvipnew.ink"],["bb926abc-5236-4d5a-bf07-4e7353adbdaa","JamieH3333","Hush","JamieH3333","Jamie9999","2026-03-05","1","","https://hushvipnew.ink"],["d6a3869d-baa8-4a92-9aca-60129c7ea642","Debbie1111","Hush","Debbie1111","Debbie4444","2027-03-05","1","","https://hushvipnew.ink"],["e7ca36df-fc2a-4f0c-8b78-29af3844d041","Wayne1111","Hush","Wayne1111","Wayne4444","2027-03-05","4","","https://hushvipnew.ink"],["ed369205-8fbe-48f2-9f01-5af25175c908","bobertsales2025","Hush","bobertsales2025","bobert1111","2026-03-04","4","","https://hushvipnew.ink"],["3af4b8a8-a751-464b-8dfa-78dfc24a08d8","collins9999","Hush","collins9999","collins2222","2026-02-21","1","","https://hushvipnew.ink"],["4e88fa51-f83d-4b2f-8b2f-d7c47e2556bc","12 MONTHS. -  Feb 10 2027","Hush","zambonislayer69","zambonislayer69","2026-08-15","1","12 MONTHS. -  Feb 10 2027","https://hushvipnew.ink"],["4eface72-e8de-49a3-bf4a-42811cf33f8d","steph9999","Hush","steph9999","steph1111","2026-01-29","1","","https://hushvipnew.ink"],["41f2aef0-b37d-4d0a-bad0-46f810ed52cd","BrandonLjuly2025","Hush","BrandonLjuly2025","Lowry1111","2026-07-28","1","","https://hushvipnew.ink"],["c6bc7863-fa33-4c8a-a1db-a91cfe57c477","Bobertfamily","Hush","Bobertfamily","Bobertfamily","2026-11-07","4","","https://hushvipnew.ink"],["2c3ce0b6-016a-44dd-b7f7-a12edfbc82af","6 months from March 17 2026","Hush","chriskjuly2024","chris9999","2026-09-17","1","6 months from March 17 2026","https://hushvipnew.ink"],["5ed8c1c9-7813-4141-b98f-62cde1ecf781","Cams mom with..","Hush","camsmom7777","camsmom9999","2027-02-02","4","Cams mom with..","https://hushvipnew.ink"],["d115c056-1df1-4b75-b86d-4fc6292cbb6e","darlaj7777","Hush","darlaj7777","johnsond3333","2026-07-01","4","","https://hushvipnew.ink"],["5a635ac4-f27b-4545-9f69-730d512f90b2","one for Dan Lambert,  One for Neighbor Jenn.  - Neighbor Jenn just paid 3 months.","Hush","bobertcustom8888","bobertcustom11111","2026-04-05","2","one for Dan Lambert,  One for Neighbor Jenn.  - Neighbor Jenn just paid 3 months.","https://hushvipnew.ink"],["6aa2c56b-ffc3-4cd4-9048-81d07b3827b0","John Cameron - March 17 - 2026","Hush","jcameron9999","cameron7777","2026-09-17","4","John Cameron - March 17 - 2026","https://hushvipnew.ink"],["d32867ce-e1fc-4745-a3a3-004531b39944","knowmike9999","Hush","knowmike9999","knoxmike7777","2026-06-17","4","","https://hushvipnew.ink"],["2bb73670-98b1-45e6-997f-81e5c7babb1a","MAtt and sarah lambert. Ottos neighbor","Hush","bobertcustomerdec","customer9879","2026-06-16","4","MAtt and sarah lambert. Ottos neighbor","https://hushvipnew.ink"],["7556919e-c514-4c8d-b560-217e7ebd50b0","brianallan","Hush","brianallan","brianallan11","2026-06-07","1","","https://hushvipnew.ink"],["db6f0159-b18c-4041-bab8-ea687610751c","- update her to darrens name","Hush","bobertpiper2","bobertpiper2222","2026-04-26","1","- update her to darrens name","https://hushvipnew.ink"],["8e0ca7fc-dfaa-440e-b295-6b047c573180","Paid Nov 21","Hush","Bradsw","Bradsw","2026-11-22","4","Paid Nov 21","https://hushvipnew.ink"],["353ca091-722f-4ec4-b75f-b68e3682adbb","paid for both services - Pro and Hush - Paid 140 - October 18","Hush","hilary8888","hilary2222","2026-11-19","4","paid for both services - Pro and Hush - Paid 140 - October 18","https://hushvipnew.ink"],["b6e51223-b44f-4274-b32f-61a28013b3f7","brithare333","Hush","brithare333","brithare111","2026-10-10","1","","https://hushvipnew.ink"],["d526d379-33ed-4285-a587-56062c063b67","Vaughan9999","Hush","Vaughan9999","Vaughan2222","2026-09-27","4","","https://hushvipnew.ink"],["4524a455-58af-4412-aa22-907f34829d49","lukel3","Hush","lukel3","lukel3","2026-08-18","4","","https://hushvipnew.ink"],["8afefd96-39f6-4bff-9ad2-cde31c3cf0ef","Good until June 12 - 2026","Hush","gimblett1","gimblett2","2026-06-18","1","Good until June 12 - 2026","https://hushvipnew.ink"],["e51f9e63-41e1-4266-9ca6-7869b0638f01","this is the second user for Emily, You get two of these.  Emily paid 1 year - 4 users - June 6  She renewed for 3 months. You took the 1 year 4 subs.  Change info in 3 months. Sept 6 2025  Adding Justin Gimblett to this as well.  paid 1 year - June 17th.","Hush","emilyandbob","emilyandbob","2026-09-06","4","this is the second user for Emily, You get two of these.  Emily paid 1 year - 4 users - June 6  She renewed for 3 months. You took the 1 year 4 subs.  Change info in 3 months. Sept 6 2025  Adding Justin Gimblett to this as well.  paid 1 year - June 17th.","https://hushvipnew.ink"],["efff2518-6b08-4490-b256-9ba85c02dd16","She paid for 3 months. Cut her off after if she doesn't pay  Sept 6 2025","Hush","echenier123","echenier123","2026-09-07","4","She paid for 3 months. Cut her off after if she doesn't pay  Sept 6 2025","https://hushvipnew.ink"],["60d5c573-5430-4025-9039-42992e32f1eb","Paid may 28 1year","Hush","Clinde1","Clinde1","2026-04-29","2","Paid may 28 1year","https://hushvipnew.ink"],["04788990-fdc0-480e-8508-27af01439e5a","paid 1 year - 05-24-24","Hush","djdrywall1","djdrywall1","2026-08-16","1","paid 1 year - 05-24-24","https://hushvipnew.ink"],["4989a450-1945-441f-a40b-2b40d4af8872","paid 1 year - may 22 2024","Hush","jameshall2","jameshall2","2026-06-21","4","paid 1 year - may 22 2024","https://hushvipnew.ink"],["70f05b3e-cb45-41a8-bcc3-fd5580108102","1 year - may","Hush","christinac1","christinac2","2026-06-25","1","1 year - may","https://hushvipnew.ink"],["8d6a4386-f707-43ba-b2ff-029c23049919","1 year may 5","Hush","Jackm1","Jackm1","2026-03-06","1","1 year may 5","https://hushvipnew.ink"],["30974d8d-ec64-4732-b0d8-bc7aefa6481a","this is a year.  april 29","Hush","quebecfamily","quebecfamily","2026-05-30","4","this is a year.  april 29","https://hushvipnew.ink"],["3399316e-4f6c-4133-89bc-73374abd92b9","-paid for 1 year April 27","Hush","Robd1","Robd1","2026-05-27","4","-paid for 1 year April 27","https://hushvipnew.ink"],["725ff6f5-267b-4b05-b656-1a9f987f3f7f","Davemain1","Hush","Davemain1","Davemain1","2026-05-12","1","","https://hushvipnew.ink"],["3a63b0ac-5704-4ce2-bc1d-dd4a6612f625","aikens1","Hush","aikens1","aikens1","2026-05-10","1","","https://hushvipnew.ink"],["e380448b-a8e2-4aeb-b18b-04b3e0fe4c81","susanm1","Hush","susanm1","susanm2","2026-04-27","1","","https://hushvipnew.ink"],["92d68541-df38-4187-af79-c565abb33785","Chantel room and her phone","Hush","Bobert1111","Bobertjune9999","2026-06-27","4","Chantel room and her phone","https://hushvipnew.ink"],["92163ef6-2233-4bca-95bf-4ae96e124770","kellicory1","Hush","kellicory1","kellicory2","2026-04-18","4","","https://hushvipnew.ink"],["7418604d-594a-4e32-b4af-7ad24224bb73","paid 6 months then another 6 months.  This should be good.","Hush","camnagel1","camnagel2","2027-04-03","4","paid 6 months then another 6 months.  This should be good.","https://hushvipnew.ink"],["86ca9064-9666-4215-a45b-444a85b98e70","maxwell1","Hush","maxwell1","maxwell2","2026-05-14","1","","https://hushvipnew.ink"],["30935afe-05aa-40ee-aaaa-ed9326aee7e7","- extend to FEB 2027","Hush","greener111","greener112","2026-10-19","1","- extend to FEB 2027","https://hushvipnew.ink"],["a3f10ec2-3c51-48a2-a6d5-0cd352dc2a91","frank111","Hush","frank111","frank112","2026-09-14","4","","https://hushvipnew.ink"],["d9dc351d-384e-4d11-969b-c2064a50d2f5","Renewed for 1 year in may","Hush","Dallas2024","Dallas2024","2026-06-07","4","Renewed for 1 year in may","https://hushvipnew.ink"],["a7f0e589-c51a-40f7-b1b2-8bbbcd4f7af7","Hunter1111","Hush","Hunter1111","Hunter1111","2026-09-07","1","","https://hushvipnew.ink"],["6d532d78-33e3-4df2-bfa7-7b1c09e67f67","Matt1234","Hush","Matt1234","Matt1234","2027-04-04","1","","https://hushvipnew.ink"],["3bc8809d-b272-4939-b708-03baad8d33f9","Rod1111","Hush","Rod1111","Rod8888","2027-01-01","4","","https://hushvipnew.ink"],["836adc05-b9a7-4c4c-9ca7-1cd409914c81","-ruth and Mike klemme?","Hush","Bobert1234","Bobert119","2026-10-08","4","-ruth and Mike klemme?","https://hushvipnew.ink"],["pv1","Aunt Cheryl","Pure Vision","auntcheryl11","auntcheryl11","2026-08-10","4","","http://purevision.tv:8080"],["pv2","Gimblett","Pure Vision","gimblett1","gimblett2","2026-06-18","4","","http://purevision.tv:8080"],["pv3","Dallas","Pure Vision","dallas2024","dallas2024","2026-06-07","4","","http://purevision.tv:8080"],["pv4","Benson","Pure Vision","bensonjuly987","benson1111","2026-07-23","4","","http://purevision.tv:8080"],["pv5","Brandon Lowry","Pure Vision","brandonljuly2025","lowry1111","2026-07-28","4","","http://purevision.tv:8080"],["pv6","Emily","Pure Vision","emilyandbob","emilyandbob","2026-09-06","4","","http://purevision.tv:8080"],["pv7","Darla Johnson","Pure Vision","darlaj7777","johnsond3333","2026-07-01","4","","http://purevision.tv:8080"],["pv8","Know Mike","Pure Vision","knowmike9999","knoxmike7777","2026-06-17","4","","http://purevision.tv:8080"],["pv9","Hilary","Pure Vision","hilary8888","hilary2222","2026-11-19","4","","http://purevision.tv:8080"],["pv10","Vaughan","Pure Vision","vaughan9999","vaughan2222","2026-09-27","4","","http://purevision.tv:8080"],["pv11","Luke","Pure Vision","lukel3","lukel3","2026-08-18","4","","http://purevision.tv:8080"]];
+
+let currentFilter = 'All';
+let clients = JSON.parse(localStorage.getItem('forge_pro_v8')) || RAW_DB.map(d=>({id:d[0], name:d[1], service:d[2], user:d[3], pass:d[4], expiry:d[5], connections:d[6], notes:d[7], dns:d[8], phone:'', email:''}));
+let editingId = null;
+
+// --- CORE NAVIGATION ---
+function goPage(p, el) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('on'));
+  document.getElementById('page-' + p).classList.add('on');
+  el.classList.add('on');
+  document.getElementById('v-title').textContent = (p === 'home') ? 'Forge Pro' : p.toUpperCase();
+  renderAll();
+}
+
+// --- MODAL & DATA MANAGEMENT ---
+function openModal(id, clientId = null) {
+  editingId = clientId;
+  if(clientId) {
+    let c = clients.find(x => x.id == clientId);
+    document.getElementById('f-name').value = c.name;
+    document.getElementById('f-service').value = c.service;
+    document.getElementById('f-phone').value = c.phone || '';
+    document.getElementById('f-email').value = c.email || '';
+    document.getElementById('f-user').value = c.user;
+    document.getElementById('f-pass').value = c.pass;
+    document.getElementById('f-dns').value = c.dns || '';
+    document.getElementById('f-expiry').value = c.expiry;
+    document.getElementById('f-notes').value = c.notes;
+    document.getElementById('f-conn').value = c.connections;
+  } else {
+    document.querySelectorAll('.modal-content input, textarea').forEach(i => i.value = '');
+    document.getElementById('f-dns').value = 'https://hushvipnew.ink';
+    document.getElementById('f-conn').value = '1';
+  }
+  document.getElementById(id).classList.add('on');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+
+// Quick Renew Logic with Non-Persistent Prompt
+function addTime(months) {
+    const expEl = document.getElementById('f-expiry');
+    let d = expEl.value ? new Date(expEl.value) : new Date();
+    d.setMonth(d.getMonth() + months);
+    let newDateStr = d.toISOString().split('T')[0];
+    
+    let currentPhone = document.getElementById('f-phone').value;
+    let currentEmail = document.getElementById('f-email').value;
+
+    // ONLY prompt if they have NO contact info saved when they click renew
+    if (!currentPhone && !currentEmail) {
+        document.getElementById('temp-renew-date').value = newDateStr;
+        document.getElementById('prompt-phone').value = '';
+        document.getElementById('prompt-email').value = '';
+        document.getElementById('m-contact-prompt').classList.add('on');
+    } else {
+        expEl.value = newDateStr; // Just apply the date
+    }
+}
+
+// Applies the prompt results (allows skipping)
+function applyRenewal(saveInfo) {
+    if (saveInfo) {
+        document.getElementById('f-phone').value = document.getElementById('prompt-phone').value;
+        document.getElementById('f-email').value = document.getElementById('prompt-email').value;
+    }
+    document.getElementById('f-expiry').value = document.getElementById('temp-renew-date').value;
+    document.getElementById('m-contact-prompt').classList.remove('on');
+}
+
+function saveClient() {
+  let data = {
+    id: editingId || Date.now().toString(),
+    name: document.getElementById('f-name').value,
+    service: document.getElementById('f-service').value,
+    phone: document.getElementById('f-phone').value,
+    email: document.getElementById('f-email').value,
+    user: document.getElementById('f-user').value,
+    pass: document.getElementById('f-pass').value,
+    dns: document.getElementById('f-dns').value,
+    expiry: document.getElementById('f-expiry').value,
+    notes: document.getElementById('f-notes').value,
+    connections: document.getElementById('f-conn').value
+  };
+  if(editingId) {
+    let idx = clients.findIndex(x => x.id == editingId);
+    clients[idx] = data;
+  } else {
+    clients.unshift(data);
+  }
+  localStorage.setItem('forge_pro_v5', JSON.stringify(clients));
+  closeModal('m-add');
+  renderAll();
+}
+
+// --- RENDERING ---
+function getStatus(expiry) {
+  if(!expiry) return {class:'dot-amber', days:999, exp:false};
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const expD = new Date(expiry);
+  const diffDays = Math.ceil((expD - today) / (1000 * 60 * 60 * 24));
+  
+  if (diffDays < 0) return {class:'dot-red', days:diffDays, exp:true};
+  if (diffDays <= 30) return {class:'dot-amber', days:diffDays, exp:false};
+  return {class:'dot-green', days:diffDays, exp:false};
+}
+
+function renderHome() {
+    const container = document.getElementById('home-urgent-list');
+    let urgent = [];
+    let totalConn = 0;
+    
+    clients.forEach(c => {
+        totalConn += parseInt(c.connections || 1);
+        let s = getStatus(c.expiry);
+        if(s.days <= 30 && !s.exp) urgent.push({...c, daysLeft: s.days});
+    });
+
+    urgent.sort((a,b) => a.daysLeft - b.daysLeft);
+
+    document.getElementById('total-clients-val').textContent = clients.length;
+    document.getElementById('total-conn-val').textContent = totalConn + " Connections";
+    document.getElementById('urgent-val').textContent = urgent.length;
+    
+    container.innerHTML = urgent.length === 0 ? `<div style="color:var(--text2); font-size:12px; text-align:center; padding: 20px;">All caught up! No renewals due in the next 30 days.</div>` : urgent.map(c => `
+        <div class="urgent-item" onclick="openModal('m-add', '${c.id}')">
+            <div>
+                <div style="font-weight:700">${c.name} <span class="service-tag tag-${c.service.toLowerCase().split(' ')[0]}">${c.service}</span></div>
+                <div style="font-size:11px; color:var(--text2); margin-top:2px">Exp: ${c.expiry}</div>
+            </div>
+            <div style="color:var(--amber); font-weight:800; font-size:12px; text-align:right">
+                ${c.daysLeft}d<br>
+                <span style="font-size:9px; color:var(--text2); font-weight:600">REMAINING</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function setFilter(filter, el) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active');
+    renderCRM();
+}
+
+function renderCRM() {
+  const container = document.getElementById('crm-full-list');
+  let filtered = [...clients];
+  
+  if (currentFilter === 'Hush') filtered = filtered.filter(c => c.service === 'Hush');
+  if (currentFilter === 'Pure Vision') filtered = filtered.filter(c => c.service === 'Pure Vision');
+  if (currentFilter === 'Expired') filtered = filtered.filter(c => getStatus(c.expiry).exp);
+
+  const sorted = filtered.sort((a,b) => (a.name || '').localeCompare(b.name || ''));
+  
+  container.innerHTML = sorted.map(c => {
+    let s = getStatus(c.expiry);
+    return `
+    <div class="crm-row" onclick="openModal('m-add', '${c.id}')">
+      <div style="display:flex; align-items:center; gap:12px">
+        <div class="status-dot ${s.class}"></div>
+        <div>
+            <div class="crm-row-name">${c.name}</div>
+            <div style="font-size:10px; color:var(--text2); margin-top:2px">${c.service} • ${c.connections || 1} User(s)</div>
+        </div>
+      </div>
+      <div style="color:var(--text2); font-size:16px">›</div>
+    </div>
+  `}).join('');
+}
+
+function renderSearch() {
+  let q = document.getElementById('search-in').value.toLowerCase();
+  let filtered = clients.filter(c => (c.name || '').toLowerCase().includes(q) || (c.user || '').toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
+  
+  document.getElementById('search-out').innerHTML = filtered.map(c => `
+    <div class="client-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start">
+        <div class="cc-name" onclick="openModal('m-add', '${c.id}')">${c.name}</div>
+        <div style="font-size:10px; font-weight:700">${c.expiry}</div>
+      </div>
+      <div style="font-size:11px; color:var(--text2)">${c.service} | Users: ${c.connections || 1}</div>
+      <div class="cc-cred">
+        <div style="margin-bottom:6px"><span style="color:var(--text2)">DNS:</span> <span class="tap-copy" onclick="copyJust('${c.dns}')">${c.dns}</span></div>
+        <div style="margin-bottom:6px"><span style="color:var(--text2)">USR:</span> <span class="tap-copy" onclick="copyJust('${c.user}')">${c.user}</span></div>
+        <div><span style="color:var(--text2)">PWD:</span> <span class="tap-copy" onclick="copyJust('${c.pass}')">${c.pass}</span></div>
+      </div>
+      <div class="action-btns">
+        <button class="btn-s" onclick="copyAll('${c.user}', '${c.pass}', '${c.dns}')">COPY ALL</button>
+        <button class="btn-s" style="background:rgba(37,211,102,0.1); color:#25D366; border-color:rgba(37,211,102,0.3)" onclick="waReminder('${c.name}', '${c.service}', '${c.expiry}', '${c.phone || ''}')">WHATSAPP</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderHome();
+  renderCRM();
+  renderSearch();
+}
+
+// --- UTILS ---
+function copyJust(txt) { navigator.clipboard.writeText(txt); alert('Copied: ' + txt); }
+function copyAll(u, p, d) { navigator.clipboard.writeText(`DNS: ${d}\nUser: ${u}\nPass: ${p}`); alert('All Credentials Copied!'); }
+
+function waReminder(name, service, date, phone) {
+    const msg = `Hey ${name}, your ${service} IPTV subscription is expiring soon on ${date}. Let me know if you'd like to renew!`;
+    if (phone) {
+        // Direct WhatsApp launch if phone is saved
+        let cleanPhone = phone.replace(/\D/g, '');
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    } else {
+        // Fallback to clipboard
+        navigator.clipboard.writeText(msg);
+        alert('Reminder text copied! Ready to paste into WhatsApp.');
+    }
+}
+
+function exportCSV() {
+  let csvContent = "data:text/csv;charset=utf-8,Name,Service,Username,Password,Expiry,Connections,DNS,Phone,Email,Notes\n";
+  clients.forEach(c => {
+    let row = [c.name, c.service, c.user, c.pass, c.expiry, c.connections, c.dns, c.phone, c.email, `"${c.notes || ''}"`].join(",");
+    csvContent += row + "\r\n";
+  });
+  const encodedUri = encodeURI(csvContent);
+  const a = document.createElement("a");
+  a.setAttribute("href", encodedUri);
+  a.setAttribute("download", "forge_iptv_backup.csv");
+  document.body.appendChild(a);
+  a.click();
+}
+
+function clearStorage() {
+  if(confirm('Are you 100% sure you want to wipe this device?')) {
+    localStorage.removeItem('forge_pro_v5');
+    clients = [];
+    renderAll();
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>
