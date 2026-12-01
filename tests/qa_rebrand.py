@@ -1,4 +1,4 @@
-"""GWS - Great White Stream CRM rebrand QA.
+"""GWS - Great White Streams CRM rebrand QA.
 
 Usage: python tests/qa_rebrand.py <output_dir> [original_index.html]
 Serves the repo root over HTTP, drives Chromium at mobile + desktop sizes,
@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 ORIGINAL = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-CHROME = 'C:/Users/Couch/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe'
+CHROME = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' if not Path('C:/Users/Couch/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe').exists() else 'C:/Users/Couch/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe'
 FIXED_NOW = datetime(2026, 10, 28, 11, 15)  # same day as Rob's screenshot
 CYAN = 'rgb(56, 214, 255)'
 
@@ -63,8 +63,8 @@ with sync_playwright() as pw:
     # ---------- Mobile ----------
     page, errs = new_page(390, 844, True)
     page.goto(base, wait_until='networkidle')
-    check('document title', page.title() == 'GWS - Great White Stream', page.title())
-    check('header brand', page.locator('#v-title').inner_text() == 'GWS' and page.locator('.brand-sub').inner_text().lower() == 'great white stream')
+    check('document title', page.title() == 'GWS - Great White Streams', page.title())
+    check('header brand', page.locator('#v-title').inner_text() == 'GWS' and page.locator('.brand-sub').inner_text().lower() == 'great white streams')
     body = page.locator('body').inner_text()
     check('no visible Forge text', 'forge' not in body.lower())
     check('total clients 155', page.locator('#total-clients-val').inner_text() == '155')
